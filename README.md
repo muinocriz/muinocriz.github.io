@@ -19,6 +19,7 @@ Small tools, data visualizations, and system experiments.
 | <span style="white-space:nowrap">**[🔗&nbsp;apple&#8209;silicon&#8209;ladder](https://github.com/muinocriz/apple-silicon-ladder)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/apple-silicon-ladder/) | 用 Geekbench 6 数据整理 Apple Silicon 笔记本芯片天梯，并提供相对性能和换机判断。 | HTML · CSV · Data Visualization |
 | <span style="white-space:nowrap">**[🔗&nbsp;continuous&#8209;pinch](https://github.com/muinocriz/continuous-pinch)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/continuous-pinch/) | 在 Windows 11 上把鼠标滚轮转换成 Synthetic Precision Touchpad 捏合手势，获得更自然的浏览器缩放。 | C++17 · Win32 · Windows 11 |
 | <span style="white-space:nowrap">**[🔗&nbsp;chinese&#8209;sans&#8209;comparison](https://github.com/muinocriz/chinese-sans-comparison)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/chinese-sans-comparison/) | 并排对比 Noto Sans SC、IBM Plex Sans SC、苹方、微软雅黑四款中文黑体，内嵌开源字体并检测字体是否真实加载。 | HTML · Web Fonts · Typography |
+| <span style="white-space:nowrap">**[🔗&nbsp;Unlive](https://github.com/muinocriz/Unlive)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/Unlive/) | 批量删除实况照片的视频部分，压缩本地视频，为 iPhone 相册腾出空间 | SwiftUI · iOS 26 |
 
 ## Focus
 
