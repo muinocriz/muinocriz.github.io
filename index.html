@@ -3,11 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="muinocriz — small tools, data visualizations, and system experiments.">
+  <meta name="description" content="muinocriz 的个人项目，包括数据可视化和实用小工具。">
   <meta name="color-scheme" content="light dark">
   <title>muinocriz</title>
+  <script>
+    const root = document.documentElement;
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+
+    function readPreference(key) {
+      try {
+        return localStorage.getItem(`muinocriz:${key}`);
+      } catch {
+        return null;
+      }
+    }
+
+    function savePreference(key, value) {
+      try {
+        localStorage.setItem(`muinocriz:${key}`, value);
+      } catch {
+        // The current page still works when storage is disabled.
+      }
+    }
+
+    const savedTheme = readPreference("theme");
+    let hasThemePreference = savedTheme === "light" || savedTheme === "dark";
+    root.dataset.theme = hasThemePreference ? savedTheme : systemTheme.matches ? "dark" : "light";
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f7f7f5;
       --panel: rgba(255, 255, 255, 0.72);
       --text: #181817;
@@ -17,16 +42,15 @@
       --shadow: 0 18px 48px rgba(0, 0, 0, 0.06);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #111210;
-        --panel: rgba(29, 30, 27, 0.78);
-        --text: #f1f1ed;
-        --muted: #a3a39c;
-        --line: rgba(255, 255, 255, 0.10);
-        --accent: #91a7ff;
-        --shadow: 0 20px 56px rgba(0, 0, 0, 0.24);
-      }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111210;
+      --panel: rgba(29, 30, 27, 0.78);
+      --text: #f1f1ed;
+      --muted: #a3a39c;
+      --line: rgba(255, 255, 255, 0.10);
+      --accent: #91a7ff;
+      --shadow: 0 20px 56px rgba(0, 0, 0, 0.24);
     }
 
     * { box-sizing: border-box; }
@@ -47,13 +71,41 @@
 
     a { color: inherit; }
 
+    .preferences {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 20px;
+    }
+
+    .preferences button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .preferences [hidden] { display: none; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .theme-ready body {
+      transition: background-color 300ms ease, color 300ms ease;
+    }
+
+    .theme-ready :is(.eyebrow, .intro, .section-title, .card p, .tag, .links a, footer) {
+      transition: color 300ms ease, border-color 300ms ease;
+    }
+
     .wrap {
       width: min(1040px, calc(100% - 40px));
       margin: 0 auto;
     }
 
     header {
-      padding: 88px 0 52px;
+      padding: 38px 0 52px;
     }
 
     .eyebrow {
@@ -81,11 +133,6 @@
       font-size: clamp(17px, 2.4vw, 21px);
     }
 
-    .intro strong {
-      color: var(--text);
-      font-weight: 650;
-    }
-
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -108,6 +155,11 @@
       font-weight: 650;
       backdrop-filter: blur(12px);
       transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .theme-ready .button {
+      transition: transform 160ms ease, border-color 160ms ease,
+        background-color 300ms ease, color 300ms ease;
     }
 
     .button:hover {
@@ -141,26 +193,18 @@
       transition: transform 180ms ease, border-color 180ms ease;
     }
 
+    .theme-ready .card {
+      transition: transform 180ms ease, border-color 180ms ease,
+        background-color 300ms ease, box-shadow 300ms ease;
+    }
+
     .card:hover {
       transform: translateY(-3px);
       border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
     }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 16px;
-    }
-
-    .number {
-      color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-    }
-
-    .card h2 {
-      margin: 14px 0 10px;
+    .card h3 {
+      margin: 0 0 10px;
       font-size: clamp(23px, 3vw, 31px);
       line-height: 1.08;
       letter-spacing: -0.035em;
@@ -213,7 +257,7 @@
     }
 
     @media (max-width: 760px) {
-      header { padding-top: 64px; }
+      header { padding-top: 34px; }
       .grid { grid-template-columns: 1fr; }
       .card { min-height: auto; }
       footer { flex-direction: column; }
@@ -226,54 +270,41 @@
 </head>
 <body>
   <div class="wrap">
+    <div class="preferences">
+      <button type="button" class="button" id="theme-toggle" hidden>深色模式</button>
+      <button type="button" class="button" id="language-toggle" lang="en" hidden>English</button>
+    </div>
     <header>
-      <p class="eyebrow">muinocriz / personal projects</p>
-      <h1>Small tools for things I’m curious about.</h1>
-      <p class="intro">
-        我喜欢把日常里的问题做成<strong>简单、可用、可长期维护</strong>的小项目：
-        数据可视化、硬件数据提取、原生桌面工具，以及一些系统层面的实验。
-      </p>
+      <p class="eyebrow" data-en="muinocriz / personal projects">muinocriz / 个人项目</p>
+      <h1 data-en="Small tools for things I’m curious about.">把日常好奇做成小工具</h1>
+      <p class="intro" data-en="I build simple, maintainable tools around everyday questions, from data visualization and hardware data extraction to native desktop tools and system experiments.">我喜欢把日常问题做成简单、可用、可长期维护的小项目，包括数据可视化、硬件数据提取、原生桌面工具和系统实验。</p>
       <div class="actions">
         <a class="button" href="https://github.com/muinocriz">GitHub ↗</a>
-        <a class="button" href="#projects">Projects ↓</a>
+        <a class="button" href="#projects" data-en="Projects ↓">项目 ↓</a>
       </div>
     </header>
 
     <main id="projects">
-      <p class="section-title">Selected projects</p>
+      <h2 class="section-title" id="projects-title" data-en="Selected projects">精选项目</h2>
 
-      <section class="grid" aria-label="个人项目">
+      <section class="grid" aria-labelledby="projects-title">
         <article class="card">
-          <div class="card-top">
-            <span class="number">01</span>
-            <span class="number">DATA</span>
-          </div>
-          <h2>smartphoneSellOut</h2>
-          <p>
-            新机周销量追踪。把不同品牌、不同发布时间的机型放到同一个时间轴上，
-            对比逐周销量、环比变化与上市后的销售节奏。
-          </p>
+          <h3 data-en="Smartphone Sales Tracker">手机销量追踪</h3>
+          <p data-en="Compare cumulative and weekly sales for selected phones by calendar week or week on sale. Edit datasets, estimate sales from ranking screenshots, study historical charts and export PNG graphics.">按自然周或销售周对比重点机型的累计销量和周增量，支持销量数据编辑、榜单截图估算、历史榜单研究及 PNG 图卡导出。</p>
           <div class="tags">
-            <span class="tag">HTML</span>
-            <span class="tag">ECharts</span>
+            <span class="tag">Cloudflare D1</span>
             <span class="tag">CSV</span>
-            <span class="tag">localStorage</span>
+            <span class="tag" data-en="Ranking analysis">榜单研究</span>
           </div>
           <div class="links">
-            <a href="https://muinocriz.github.io/smartphoneSellOut/">Live ↗</a>
-            <a href="https://github.com/muinocriz/smartphoneSellOut">Source ↗</a>
+            <a href="https://muinocriz.github.io/smartphoneSellOut/" data-en="Open online ↗">在线打开 ↗</a>
+            <a href="https://github.com/muinocriz/smartphoneSellOut" data-en="Source ↗">源代码 ↗</a>
           </div>
         </article>
 
         <article class="card">
-          <div class="card-top">
-            <span class="number">02</span>
-            <span class="number">HARDWARE + DATA</span>
-          </div>
-          <h2>hygrometer-history</h2>
-          <p>
-            温湿度历史可视化，把硬件原始数据变成长期可看的环境趋势。
-          </p>
+          <h3 data-en="Temperature &amp; Humidity History">温湿度数据可视化</h3>
+          <p data-en="Explore hourly sensor records in daily, monthly and yearly views. Import local data, analyze dew-point comfort and compare readings with weather-station data or Open-Meteo.">按日、月、年查看温湿度记录，支持本地数据导入、露点舒适度分析，以及与气象站或 Open-Meteo 历史天气对照。</p>
           <div class="tags">
             <span class="tag">ECharts</span>
             <span class="tag">Python</span>
@@ -281,103 +312,131 @@
             <span class="tag">Open-Meteo</span>
           </div>
           <div class="links">
-            <a href="https://muinocriz.github.io/hygrometer-history/">Live ↗</a>
-            <a href="https://github.com/muinocriz/hygrometer-history">Source ↗</a>
+            <a href="https://muinocriz.github.io/hygrometer-history/" data-en="Open online ↗">在线打开 ↗</a>
+            <a href="https://github.com/muinocriz/hygrometer-history" data-en="Source ↗">源代码 ↗</a>
           </div>
         </article>
 
         <article class="card">
-          <div class="card-top">
-            <span class="number">03</span>
-            <span class="number">BENCHMARK</span>
-          </div>
-          <h2>apple-silicon-ladder</h2>
-          <p>
-            Apple Silicon 笔记本芯片天梯。用 Geekbench 6 的单核、多核和 Metal
-            数据比较不同配置，并提供相对性能与换机判断。
-          </p>
+          <h3 data-en="Apple Silicon Ladder">苹果笔记本性能天梯</h3>
+          <p data-en="Compare Geekbench 6 single-core, multi-core and Metal scores for MacBook Air and Pro chip configurations. Filter results, choose a baseline and assess upgrades by workload.">用 Geekbench 6 比较 MacBook Air 和 Pro 各代芯片配置的单核、多核与 Metal 性能，支持自选基准、筛选和按用途评估升级幅度。</p>
           <div class="tags">
-            <span class="tag">HTML</span>
-            <span class="tag">CSV</span>
+            <span class="tag">Apple Silicon</span>
             <span class="tag">Geekbench 6</span>
-            <span class="tag">Visualization</span>
+            <span class="tag">CSV</span>
           </div>
           <div class="links">
-            <a href="https://muinocriz.github.io/apple-silicon-ladder/">Live ↗</a>
-            <a href="https://github.com/muinocriz/apple-silicon-ladder">Source ↗</a>
+            <a href="https://muinocriz.github.io/apple-silicon-ladder/" data-en="Open online ↗">在线打开 ↗</a>
+            <a href="https://github.com/muinocriz/apple-silicon-ladder" data-en="Source ↗">源代码 ↗</a>
           </div>
         </article>
 
         <article class="card">
-          <div class="card-top">
-            <span class="number">04</span>
-            <span class="number">WINDOWS</span>
-          </div>
-          <h2>continuous-pinch</h2>
-          <p>
-            Windows 11 原生小工具：把鼠标滚轮转换成 Synthetic Precision Touchpad
-            捏合手势，让 Chrome / Edge 获得更接近真实触控板的缩放体验。
-          </p>
+          <h3 data-en="Continuous Pinch">触控板捏合模拟器</h3>
+          <p data-en="Use Alt + mouse wheel to simulate touchpad pinch zoom in Chrome and Edge on Windows 11. Target the hovered window, adjust the smoothing curve and reset with a middle click.">Windows 11 上用 Alt + 滚轮为 Chrome 和 Edge 模拟触控板捏合缩放，支持悬停窗口识别、平滑曲线调节和中键复位。</p>
           <div class="tags">
+            <span class="tag">Windows 11</span>
             <span class="tag">C++17</span>
             <span class="tag">Win32</span>
             <span class="tag">Precision Touchpad</span>
-            <span class="tag">Input Injection</span>
           </div>
           <div class="links">
-            <a href="https://muinocriz.github.io/continuous-pinch/">Live ↗</a>
-            <a href="https://github.com/muinocriz/continuous-pinch">Source ↗</a>
+            <a href="https://muinocriz.github.io/continuous-pinch/" data-en="Project site ↗">项目主页 ↗</a>
+            <a href="https://github.com/muinocriz/continuous-pinch" data-en="Source ↗">源代码 ↗</a>
           </div>
         </article>
 
         <article class="card">
-          <div class="card-top">
-            <span class="number">05</span>
-            <span class="number">TYPOGRAPHY</span>
-          </div>
-          <h2>chinese-sans-comparison</h2>
-          <p>
-            中文黑体对比页。输入一段文字，同时用 Noto Sans SC、IBM Plex Sans SC、
-            苹方和微软雅黑显示，并检测每款字体是否真的加载成功，缺字一眼可见。
-          </p>
+          <h3 data-en="Chinese Sans Comparison">IBM中文黑体对比</h3>
+          <p data-en="Compare IBM Plex Sans SC, Noto Sans SC, PingFang SC and Microsoft YaHei side by side. Adjust size and line spacing, check font availability and spot missing glyphs.">用同一段文字并排对比 IBM Plex Sans SC、Noto Sans SC、苹方和微软雅黑，调节字号与行高，检查字体加载状态和生僻字覆盖。</p>
           <div class="tags">
-            <span class="tag">HTML</span>
-            <span class="tag">Web Fonts</span>
+            <span class="tag">IBM Plex Sans SC</span>
+            <span class="tag" data-en="Embedded fonts">内嵌字体</span>
             <span class="tag">Font Loading API</span>
-            <span class="tag">Typography</span>
           </div>
           <div class="links">
-            <a href="https://muinocriz.github.io/chinese-sans-comparison/">Live ↗</a>
-            <a href="https://github.com/muinocriz/chinese-sans-comparison">Source ↗</a>
+            <a href="https://muinocriz.github.io/chinese-sans-comparison/" data-en="Open online ↗">在线打开 ↗</a>
+            <a href="https://github.com/muinocriz/chinese-sans-comparison" data-en="Source ↗">源代码 ↗</a>
           </div>
         </article>
 
         <article class="card">
-          <div class="card-top">
-            <span class="number">06</span>
-            <span class="number">IOS</span>
-          </div>
-          <h2>Unlive</h2>
-          <p>
-            iOS 原生 APP，批量删除实况照片的视频部分，还可以压缩 iPhone 拍摄的视频，节省本地和 iCloud 空间
-          </p>
+          <h3 data-en="Unlive">iOS视频与实况压缩工具</h3>
+          <p data-en="Batch-convert Live Photos to lossless stills or reduce video bitrate with HEVC while preserving resolution and frame rate. Background compression requires iOS 26.">在 iPhone 上批量将实况照片无损转为静态照，或用 HEVC 降低视频码率，保留分辨率和帧率。后台压缩需要 iOS 26。</p>
           <div class="tags">
-            <span class="tag">iOS 26</span>
-            <span class="tag">Live Photo</span>
+            <span class="tag">iOS 17+</span>
             <span class="tag">Swift</span>
+            <span class="tag">Live Photo</span>
+            <span class="tag">HEVC</span>
           </div>
           <div class="links">
-            <a href="https://muinocriz.github.io/Unlive/">Live ↗</a>
-            <a href="https://github.com/muinocriz/Unlive">Source ↗</a>
+            <a href="https://muinocriz.github.io/Unlive/" data-en="Project site ↗">项目主页 ↗</a>
+            <a href="https://github.com/muinocriz/Unlive" data-en="Source ↗">源代码 ↗</a>
           </div>
         </article>
       </section>
     </main>
 
     <footer>
-      <span>Built as a plain static page — no framework, no build step.</span>
       <span>© muinocriz</span>
     </footer>
   </div>
+  <script>
+    const themeButton = document.querySelector("#theme-toggle");
+    const languageButton = document.querySelector("#language-toggle");
+    const description = document.querySelector('meta[name="description"]');
+    const localized = Array.from(document.querySelectorAll("[data-en]"), (element) => ({
+      element,
+      zh: element.textContent,
+      en: element.dataset.en
+    }));
+
+    function updateThemeButton() {
+      const isDark = root.dataset.theme === "dark";
+      const text = root.lang === "en"
+        ? (isDark ? "Light mode" : "Dark mode")
+        : (isDark ? "浅色模式" : "深色模式");
+      themeButton.textContent = isDark ? `☀ ${text}` : `☾ ${text}`;
+    }
+
+    function setLanguage(language) {
+      root.lang = language === "en" ? "en" : "zh-CN";
+      for (const { element, zh, en } of localized) {
+        element.textContent = language === "en" ? en : zh;
+      }
+      description.content = language === "en"
+        ? "Personal projects by muinocriz, including data visualizations and small tools."
+        : "muinocriz 的个人项目，包括数据可视化和实用小工具。";
+      languageButton.textContent = language === "en" ? "中文" : "English";
+      languageButton.lang = language === "en" ? "zh-CN" : "en";
+      updateThemeButton();
+    }
+
+    themeButton.addEventListener("click", () => {
+      hasThemePreference = true;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      savePreference("theme", root.dataset.theme);
+      updateThemeButton();
+    });
+
+    languageButton.addEventListener("click", () => {
+      const language = root.lang === "en" ? "zh" : "en";
+      setLanguage(language);
+      savePreference("language", language);
+    });
+
+    systemTheme.addEventListener("change", (event) => {
+      if (hasThemePreference) return;
+      root.dataset.theme = event.matches ? "dark" : "light";
+      updateThemeButton();
+    });
+
+    setLanguage(readPreference("language") === "en" ? "en" : "zh");
+    themeButton.hidden = false;
+    languageButton.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      root.classList.add("theme-ready");
+    }));
+  </script>
 </body>
 </html>
