@@ -14,6 +14,7 @@ Small tools, data visualizations, and system experiments.
 
 | Project | What it does | Stack |
 | --- | --- | --- |
+| <span style="white-space:nowrap">**[🔗&nbsp;sentinel&#8209;studio](https://github.com/muinocriz/sentinel-studio)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/sentinel-studio/) | 选定区域后，按日期和云量筛选哨兵二号历史影像，制作卷帘对比图、四季拼图和延时视频。 | HTML · CSS · JavaScript · WebGPU |
 | <span style="white-space:nowrap">**[🔗&nbsp;anagram&#8209;studio](https://github.com/muinocriz/anagram-studio)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/anagram-studio/) | 英文异位词拆字与悬疑暗语创作工具，支持实时字母池、死路检测、自动完整组合、关键词锁定与英汉双源词库。 | HTML · CSS · JavaScript · IndexedDB |
 | <span style="white-space:nowrap">**[🔗&nbsp;smartphoneSellOut](https://github.com/muinocriz/smartphoneSellOut)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/smartphoneSellOut/) | 追踪新机上市后的逐周销量，支持跨品牌对比、发布周对齐、环比与自定义机型列表。 | HTML · ECharts · CSV |
 | <span style="white-space:nowrap">**[🔗&nbsp;hygrometer&#8209;history](https://github.com/muinocriz/hygrometer-history)**</span><br> [🌐&nbsp;Demo](https://muinocriz.github.io/hygrometer-history/) | 把温湿度计历史记录做成长期可视化，并通过 BLE/GATT 直接导出米家温湿度计历史数据。 | HTML · ECharts · Python · BLE |
